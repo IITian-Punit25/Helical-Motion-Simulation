@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Helical Motion Simulator</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+    <div class="app">
+        <!-- Control Panel -->
+        <aside class="panel">
+            <div class="panel-brand">
+                <div class="brand-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                        <path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>Helical Motion</h1>
+                    <p>Physics Simulator</p>
+                </div>
+            </div>
+
+            <div class="panel-content">
+                <!-- Simulation Control -->
+                <div class="group">
+                    <div class="group-header">
+                        <span class="group-icon">▶</span>
+                        <span class="group-title">Simulation</span>
+                    </div>
+                    
+                    <div class="control-buttons">
+                        <button id="btnPlay" class="btn-primary">
+                            <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                            <svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+                                <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/>
+                            </svg>
+                            <span id="playText">Start</span>
+                        </button>
+                        <button id="btnReset" class="btn-outline">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 12a9 9 0 0113-8"/>
+                                <path d="M21 12a9 9 0 01-13 8"/>
+                                <path d="M16 4h5v5M8 20H3v-5"/>
+                            </svg>
+                            Reset
+                        </button>
+                    </div>
+
+                    <div class="status-bar" id="statusBar">
+                        <span class="status-indicator"></span>
+                        <span class="status-label" id="statusText">Ready to simulate</span>
+                    </div>
+
+                    <div class="slider-group">
+                        <label class="slider-label">
+                            <span>Speed</span>
+                            <span class="slider-value" id="speedValue">1.0×</span>
+                        </label>
+                        <input type="range" id="speedSlider" class="slider" min="0.1" max="5" step="0.1" value="1">
+                        <div class="slider-ticks">
+                            <span>Slow</span>
+                            <span>Fast</span>
+                        </div>
+                    </div>
+
+                    <label class="toggle-group">
+                        <input type="checkbox" id="cameraFollow">
+                        <span class="toggle-switch"></span>
+                        <span class="toggle-label">Camera follows particle</span>
+                    </label>
+                </div>
+
+                <!-- Physics Parameters -->
+                <div class="group">
+                    <div class="group-header">
+                        <span class="group-icon">⚡</span>
+                        <span class="group-title">Physics</span>
+                    </div>
+
+                    <div class="input-grid">
+                        <div class="input-field">
+                            <label>Charge (q)</label>
+                            <input type="number" id="inputCharge" value="1" step="0.1">
+                        </div>
+                        <div class="input-field">
+                            <label>Mass (m)</label>
+                            <input type="number" id="inputMass" value="1" step="0.1">
+                        </div>
+                        <div class="input-field">
+                            <label>B-Field (B)</label>
+                            <input type="number" id="inputBfield" value="1" step="0.1">
+                        </div>
+                        <div class="input-field">
+                            <label>Velocity (v₀)</label>
+                            <input type="number" id="inputVelocity" value="10" step="1">
+                        </div>
+                        <div class="input-field">
+                            <label>Angle (°)</label>
+                            <input type="number" id="inputAngle" value="60" step="1">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulation Settings -->
+                <div class="group">
+                    <div class="group-header">
+                        <span class="group-icon">⚙</span>
+                        <span class="group-title">Settings</span>
+                    </div>
+
+                    <div class="input-grid">
+                        <div class="input-field">
+                            <label>Time Step</label>
+                            <input type="number" id="inputDt" value="0.01" step="0.001" min="0.001">
+                        </div>
+                        <div class="input-field">
+                            <label>Duration (s)</label>
+                            <input type="number" id="inputMaxTime" value="10" step="1" min="1">
+                        </div>
+                    </div>
+
+                    <button id="btnApply" class="btn-apply">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 13l4 4L19 7"/>
+                        </svg>
+                        Apply Changes
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Canvas Area -->
+        <main class="viewport">
+            <div id="canvas-container"></div>
+
+            <!-- Stats Overlay -->
+            <div class="stats-card">
+                <div class="stats-header">Live Metrics</div>
+                <div class="stats-grid">
+                    <div class="stat">
+                        <span class="stat-icon">⏱</span>
+                        <div class="stat-content">
+                            <div class="stat-label">Time</div>
+                            <div class="stat-value" id="valTime">0.00 s</div>
+                        </div>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-icon">⚡</span>
+                        <div class="stat-content">
+                            <div class="stat-label">Energy</div>
+                            <div class="stat-value" id="valKE">0.00 J</div>
+                        </div>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-icon">⭕</span>
+                        <div class="stat-content">
+                            <div class="stat-label">Radius</div>
+                            <div class="stat-value" id="valRadius">0.00 m</div>
+                        </div>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-icon">📍</span>
+                        <div class="stat-content">
+                            <div class="stat-label">Position</div>
+                            <div class="stat-value mono" id="valPos">0.0, 0.0, 0.0</div>
+                        </div>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-icon">➜</span>
+                        <div class="stat-content">
+                            <div class="stat-label">Velocity</div>
+                            <div class="stat-value mono" id="valVel">0.0, 0.0, 0.0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
