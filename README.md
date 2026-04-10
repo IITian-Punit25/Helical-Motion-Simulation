@@ -61,12 +61,15 @@ Variables defined:
 The simulation sequences utilize discrete integrations configured via forward Euler processing architecture.
 
 **Velocity update:**
+
 $$ \vec{v}_{new} = \vec{v}_{old} + \vec{a} \cdot dt $$
 
 **Position update:**
+
 $$ \vec{r}_{new} = \vec{r}_{old} + \vec{v}_{new} \cdot dt $$
 
 **Calculated Acceleration:**
+
 $$ \vec{a} = \frac{q}{m} (\vec{v} \times \vec{B}) $$
 
 ### Accuracy Iterations
