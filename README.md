@@ -93,10 +93,7 @@ Numerical processing variables utilizing standard forward Euler routines do not 
 git clone https://github.com/punitxdev/Helical-Motion-Simulation.git
 cd Helical-Motion-Simulation
 
-# Application deployment target
-open index.html                    # macOS
-xdg-open index.html                # Linux
-python3 -m http.server 8080        # Universal environment deployment
+open index.html
 ```
 
 <br>
